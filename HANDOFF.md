@@ -25,13 +25,21 @@
 ## 次にやること
 
 - **AWS構成の実装**：Issue #12（ready-for-agent）にスペックがある。4段階（Dockerfile → Terraformのネットワーク → Terraformのアプリ実行基盤 → スクリプトとスモークテスト）に分け、段階ごとにPRを出す
-  - 実装の前に、ユーザーのAWSアカウントとCLIの認証情報、Terraformのインストール状況を確認する
+  - 前提は確認済み（2026-12-16）：Terraform 1.17.3（tfenv）、Docker Desktop（buildxあり）、AWS CLI v2
+  - 着手できるのは#13（スモークテスト）と#14（コンテナイメージ化）。#15以降でAWSの課金が始まる
 - **Issue #7「整備予定の登録とメール通知機能」**：まだ着手していない
   - 設計はissueの本文と、ADR-0003・ADR-0004にある
   - 範囲はバックエンドAPIと通知バッチのみ
 - **frontendに自動テストがない**：ロジックが複雑になってきたら、テスト基盤を入れることを検討する
 
 ## 開発環境について（次回も同じ方針でよい）
+
+- AWSの認証
+  - IAM Identity CenterのSSOプロファイル`bike-admin`を使う。`~/.bashrc`で`AWS_PROFILE`を設定してある
+  - 期限が切れたら、ユーザーが自分のターミナルで`aws sso login --use-device-code`を実行する。VSCodeのチャット欄で`!`を付けて打っても実行されない
+  - IAMユーザーと長期のアクセスキーはすべて削除した。非常時はルートユーザー（MFAあり）を使う
+  - AWS Budgets（`monthly-cost-guard`、月$10）で、実績80%と予測100%のときにメールで通知が届く
+  - 仕組みは`Explanation/0018`を参照
 
 - テストを実行する前とマイグレーションを実行する前に、`docker compose up -d`を実行する
   - テスト用DB（5433）はtmpfsなので、再起動すると空になる。`npm test`のglobalSetupがマイグレーションを再適用するので、問題ない
