@@ -3,6 +3,7 @@ import {
   ApiError,
   createRecord,
   deleteRecord,
+  getMaintenanceTypes,
   getSummary,
   listRecords,
   logout,
@@ -22,6 +23,7 @@ type Tab = 'list' | 'summary';
 
 export function MaintenanceRecordsPage({ token, onLoggedOut }: MaintenanceRecordsPageProps) {
   const [tab, setTab] = useState<Tab>('list');
+  const [maintenanceTypes, setMaintenanceTypes] = useState<string[] | null>(null);
   const [records, setRecords] = useState<MaintenanceRecord[] | null>(null);
   const [summary, setSummary] = useState<MaintenanceSummaryEntry[] | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -53,6 +55,20 @@ export function MaintenanceRecordsPage({ token, onLoggedOut }: MaintenanceRecord
       cancelled = true;
     };
   }, [token, handleError]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMaintenanceTypes()
+      .then((data) => {
+        if (!cancelled) setMaintenanceTypes(data);
+      })
+      .catch((err) => {
+        if (!cancelled) handleError(err, '整備種別の取得に失敗しました');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [handleError]);
 
   useEffect(() => {
     if (tab !== 'summary' || summary !== null) {
@@ -154,12 +170,17 @@ export function MaintenanceRecordsPage({ token, onLoggedOut }: MaintenanceRecord
         <div>
           <h2>整備記録一覧</h2>
           {!showCreateForm && (
-            <button type="button" onClick={() => setShowCreateForm(true)}>
+            <button type="button" onClick={() => setShowCreateForm(true)} disabled={maintenanceTypes === null}>
               新しい整備記録を登録
             </button>
           )}
-          {showCreateForm && (
-            <RecordForm submitLabel="登録する" onSubmit={handleCreate} onCancel={() => setShowCreateForm(false)} />
+          {showCreateForm && maintenanceTypes !== null && (
+            <RecordForm
+              maintenanceTypes={maintenanceTypes}
+              submitLabel="登録する"
+              onSubmit={handleCreate}
+              onCancel={() => setShowCreateForm(false)}
+            />
           )}
 
           {records === null && <p>読み込み中...</p>}
@@ -168,8 +189,9 @@ export function MaintenanceRecordsPage({ token, onLoggedOut }: MaintenanceRecord
             <ul>
               {records.map((record) => (
                 <li key={record.id}>
-                  {editingId === record.id ? (
+                  {editingId === record.id && maintenanceTypes !== null ? (
                     <RecordForm
+                      maintenanceTypes={maintenanceTypes}
                       initialValues={{
                         maintenanceType: record.maintenanceType,
                         performedOn: record.performedOn,
@@ -187,7 +209,11 @@ export function MaintenanceRecordsPage({ token, onLoggedOut }: MaintenanceRecord
                       <span>{record.maintenanceType}</span>
                       <span>{record.mileageKm}km</span>
                       <span>{record.cost !== null ? `${record.cost}円` : '-'}</span>
-                      <button type="button" onClick={() => setEditingId(record.id)}>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(record.id)}
+                        disabled={maintenanceTypes === null}
+                      >
                         編集
                       </button>
                       <button

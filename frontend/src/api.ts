@@ -118,6 +118,10 @@ export async function deleteRecord(token: string, id: number): Promise<void> {
   await apiRequest<void>(`/maintenance-records/${id}`, { method: 'DELETE', token });
 }
 
+export async function getMaintenanceTypes(): Promise<string[]> {
+  return apiRequest<string[]>('/maintenance-types');
+}
+
 export async function getSummary(token: string): Promise<MaintenanceSummaryEntry[]> {
   return apiRequest<MaintenanceSummaryEntry[]>('/maintenance-records/summary', { token });
 }
