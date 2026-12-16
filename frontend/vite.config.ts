@@ -9,6 +9,7 @@ export default defineConfig({
       '/health': 'http://localhost:3000',
       '/auth': 'http://localhost:3000',
       '/maintenance-records': 'http://localhost:3000',
+      '/maintenance-types': 'http://localhost:3000',
     },
   },
 })

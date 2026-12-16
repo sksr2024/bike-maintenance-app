@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { MAINTENANCE_TYPES } from './maintenanceTypes';
 import type { MaintenanceRecordInput } from './api';
 
 interface RecordFormProps {
+  maintenanceTypes: readonly string[];
   initialValues?: MaintenanceRecordInput;
   submitLabel: string;
   onSubmit: (input: MaintenanceRecordInput) => Promise<void>;
@@ -17,8 +17,8 @@ function today(): string {
   return `${year}-${month}-${day}`;
 }
 
-export function RecordForm({ initialValues, submitLabel, onSubmit, onCancel }: RecordFormProps) {
-  const [maintenanceType, setMaintenanceType] = useState(initialValues?.maintenanceType ?? MAINTENANCE_TYPES[0]);
+export function RecordForm({ maintenanceTypes, initialValues, submitLabel, onSubmit, onCancel }: RecordFormProps) {
+  const [maintenanceType, setMaintenanceType] = useState(initialValues?.maintenanceType ?? maintenanceTypes[0]);
   const [performedOn, setPerformedOn] = useState(initialValues?.performedOn ?? today());
   const [mileageKm, setMileageKm] = useState(initialValues ? String(initialValues.mileageKm) : '');
   const [cost, setCost] = useState(initialValues?.cost != null ? String(initialValues.cost) : '');
@@ -66,7 +66,7 @@ export function RecordForm({ initialValues, submitLabel, onSubmit, onCancel }: R
       <label>
         整備種別
         <select value={maintenanceType} onChange={(event) => setMaintenanceType(event.target.value)}>
-          {MAINTENANCE_TYPES.map((type) => (
+          {maintenanceTypes.map((type) => (
             <option key={type} value={type}>
               {type}
             </option>
